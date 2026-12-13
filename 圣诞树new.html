@@ -444,6 +444,7 @@
                 </label>
                 <button class="pill-btn" id="btn-export" title="将已上传的照片自动转为 Base64 内嵌并导出单文件 HTML">导出 Base64 版</button>
                 <button class="pill-btn" id="btn-cam" title="切换手势摄像头与预览 (V)">手势预览</button>
+                <button class="pill-btn" id="btn-music" title="播放 / 暂停圣诞八音盒配乐 (M)">♪ 音乐 · 关</button>
             </div>
 
             <div class="meta-row">
@@ -457,6 +458,7 @@
                     <span><strong>👌 捏合</strong> 放大照片</span>
                     <span><strong>⭕ 比O</strong> 花环</span>
                     <span><strong>🫰 比心</strong> 爱心</span>
+                    <span><strong>M</strong> 音乐</span>
                     <span><strong>H</strong> 隐藏</span>
                 </div>
             </div>
@@ -2633,6 +2635,9 @@
             const prevMode = STATE.mode;
             if (prevMode !== nextMode) {
                 STATE.userZoomOffset = 0;
+                if (typeof musicBox !== 'undefined' && musicBox.isPlaying) {
+                    musicBox.playTransitionChime(nextMode);
+                }
 
                 // Choreographed rotational vortex impulse + brief radiant flash on mode transitions
                 if (prevMode === 'TREE' && (nextMode === 'SCATTER' || nextMode === 'FOCUS')) {
@@ -3018,8 +3023,9 @@
             document.getElementById('file-input').addEventListener('change', handleImageUpload);
             document.getElementById('btn-export').addEventListener('click', exportEmbeddedHtml);
 
-            // Webcam preview toggle
+            // Webcam preview toggle & Music box toggle
             document.getElementById('btn-cam').addEventListener('click', toggleWebcamPreview);
+            document.getElementById('btn-music').addEventListener('click', toggleMusic);
 
             // Pointer drag to rotate + click photo to focus
             const canvasEl = renderer.domElement;
@@ -3092,6 +3098,8 @@
                     if (camBox) camBox.classList.toggle('ui-hidden', !!hidden);
                 } else if (k === 'v') {
                     toggleWebcamPreview();
+                } else if (k === 'm') {
+                    toggleMusic();
                 } else if (k === '1') {
                     setMode('TREE');
                 } else if (k === '2') {
@@ -3111,6 +3119,269 @@
             document.getElementById('webcam-wrapper')?.classList.toggle('visible', STATE.showWebcam);
             document.getElementById('btn-cam')?.classList.toggle('active', STATE.showWebcam);
         }
+
+        // =========================================================================
+        // OFFLINE WEB AUDIO CHRISTMAS MUSIC BOX (零依赖圣诞八音盒配乐)
+        // =========================================================================
+        const NOTE_FREQ = {
+            C3: 130.81, D3: 146.83, E3: 164.81, F3: 174.61, G3: 196.00, A3: 220.00, B3: 246.94,
+            C4: 261.63, D4: 293.66, E4: 329.63, F4: 349.23, G4: 392.00, A4: 440.00, B4: 493.88,
+            C5: 523.25, D5: 587.33, E5: 659.25, F5: 698.46, G5: 783.99, A5: 880.00, B5: 987.77,
+            C6: 1046.50
+        };
+
+        // Medley: Silent Night (3/4 dreamy music box) -> Jingle Bells (gentle festive celesta)
+        const CHRISTMAS_MEDLEY = [
+            // --- Silent Night (C Major, beat = 0.56s) ---
+            { n: 'G4', b: 1.5, c: ['C3', 'G3', 'E4'], bt: 0.56 }, { n: 'A4', b: 0.5, bt: 0.56 }, { n: 'G4', b: 1.0, bt: 0.56 },
+            { n: 'E4', b: 3.0, c: ['C3', 'G3', 'C4'], bt: 0.56 },
+            { n: 'G4', b: 1.5, c: ['C3', 'G3', 'E4'], bt: 0.56 }, { n: 'A4', b: 0.5, bt: 0.56 }, { n: 'G4', b: 1.0, bt: 0.56 },
+            { n: 'E4', b: 3.0, c: ['C3', 'G3', 'C4'], bt: 0.56 },
+            { n: 'D5', b: 2.0, c: ['G3', 'B3', 'F4'], bt: 0.56 }, { n: 'D5', b: 1.0, bt: 0.56 },
+            { n: 'B4', b: 3.0, c: ['G3', 'D4', 'F4'], bt: 0.56 },
+            { n: 'C5', b: 2.0, c: ['C3', 'G3', 'E4'], bt: 0.56 }, { n: 'C5', b: 1.0, bt: 0.56 },
+            { n: 'G4', b: 3.0, c: ['C3', 'E3', 'G3'], bt: 0.56 },
+            { n: 'A4', b: 2.0, c: ['F3', 'C4', 'A4'], bt: 0.56 }, { n: 'A4', b: 1.0, bt: 0.56 },
+            { n: 'C5', b: 1.5, c: ['F3', 'C4', 'F4'], bt: 0.56 }, { n: 'B4', b: 0.5, bt: 0.56 }, { n: 'A4', b: 1.0, bt: 0.56 },
+            { n: 'G4', b: 1.5, c: ['C3', 'G3', 'E4'], bt: 0.56 }, { n: 'A4', b: 0.5, bt: 0.56 }, { n: 'G4', b: 1.0, bt: 0.56 },
+            { n: 'E4', b: 3.0, c: ['C3', 'G3', 'C4'], bt: 0.56 },
+            { n: 'A4', b: 2.0, c: ['F3', 'C4', 'A4'], bt: 0.56 }, { n: 'A4', b: 1.0, bt: 0.56 },
+            { n: 'C5', b: 1.5, c: ['F3', 'C4', 'F4'], bt: 0.56 }, { n: 'B4', b: 0.5, bt: 0.56 }, { n: 'A4', b: 1.0, bt: 0.56 },
+            { n: 'G4', b: 1.5, c: ['C3', 'G3', 'E4'], bt: 0.56 }, { n: 'A4', b: 0.5, bt: 0.56 }, { n: 'G4', b: 1.0, bt: 0.56 },
+            { n: 'E4', b: 3.0, c: ['C3', 'G3', 'C4'], bt: 0.56 },
+            { n: 'D5', b: 2.0, c: ['G3', 'B3', 'F4'], bt: 0.56 }, { n: 'D5', b: 1.0, bt: 0.56 },
+            { n: 'F5', b: 1.5, c: ['G3', 'D4', 'B4'], bt: 0.56 }, { n: 'D5', b: 0.5, bt: 0.56 }, { n: 'B4', b: 1.0, bt: 0.56 },
+            { n: 'C5', b: 3.0, c: ['C3', 'G3', 'E4'], bt: 0.56 },
+            { n: 'E5', b: 3.0, c: ['C3', 'G3', 'C4'], bt: 0.56 },
+            { n: 'C5', b: 1.5, c: ['C3', 'G3', 'E4'], bt: 0.56 }, { n: 'G4', b: 0.5, bt: 0.56 }, { n: 'E4', b: 1.0, bt: 0.56 },
+            { n: 'G4', b: 1.5, c: ['G3', 'B3', 'F4'], bt: 0.56 }, { n: 'F4', b: 0.5, bt: 0.56 }, { n: 'D4', b: 1.0, bt: 0.56 },
+            { n: 'C4', b: 4.5, c: ['C3', 'G3', 'E4', 'C5'], bt: 0.56 },
+            { n: null, b: 1.5, bt: 0.56 },
+
+            // --- Jingle Bells Chorus (C Major, beat = 0.44s) ---
+            { n: 'E5', b: 1.0, c: ['C3', 'G3', 'E4'], bt: 0.44 }, { n: 'E5', b: 1.0, bt: 0.44 }, { n: 'E5', b: 2.0, bt: 0.44 },
+            { n: 'E5', b: 1.0, c: ['C3', 'G3', 'E4'], bt: 0.44 }, { n: 'E5', b: 1.0, bt: 0.44 }, { n: 'E5', b: 2.0, bt: 0.44 },
+            { n: 'E5', b: 1.0, c: ['C3', 'G3', 'C4'], bt: 0.44 }, { n: 'G5', b: 1.0, bt: 0.44 }, { n: 'C5', b: 1.5, bt: 0.44 }, { n: 'D5', b: 0.5, bt: 0.44 },
+            { n: 'E5', b: 4.0, c: ['C3', 'G3', 'E4'], bt: 0.44 },
+            { n: 'F5', b: 1.0, c: ['F3', 'C4', 'A4'], bt: 0.44 }, { n: 'F5', b: 1.0, bt: 0.44 }, { n: 'F5', b: 1.5, bt: 0.44 }, { n: 'F5', b: 0.5, bt: 0.44 },
+            { n: 'F5', b: 1.0, c: ['C3', 'G3', 'E4'], bt: 0.44 }, { n: 'E5', b: 1.0, bt: 0.44 }, { n: 'E5', b: 1.0, bt: 0.44 }, { n: 'E5', b: 0.5, bt: 0.44 }, { n: 'E5', b: 0.5, bt: 0.44 },
+            { n: 'E5', b: 1.0, c: ['D3', 'A3', 'F4'], bt: 0.44 }, { n: 'D5', b: 1.0, bt: 0.44 }, { n: 'D5', b: 1.0, bt: 0.44 }, { n: 'E5', b: 1.0, bt: 0.44 },
+            { n: 'D5', b: 2.0, c: ['G3', 'B3', 'D4'], bt: 0.44 }, { n: 'G5', b: 2.0, bt: 0.44 },
+            { n: 'E5', b: 1.0, c: ['C3', 'G3', 'E4'], bt: 0.44 }, { n: 'E5', b: 1.0, bt: 0.44 }, { n: 'E5', b: 2.0, bt: 0.44 },
+            { n: 'E5', b: 1.0, c: ['C3', 'G3', 'E4'], bt: 0.44 }, { n: 'E5', b: 1.0, bt: 0.44 }, { n: 'E5', b: 2.0, bt: 0.44 },
+            { n: 'E5', b: 1.0, c: ['C3', 'G3', 'C4'], bt: 0.44 }, { n: 'G5', b: 1.0, bt: 0.44 }, { n: 'C5', b: 1.5, bt: 0.44 }, { n: 'D5', b: 0.5, bt: 0.44 },
+            { n: 'E5', b: 4.0, c: ['C3', 'G3', 'E4'], bt: 0.44 },
+            { n: 'F5', b: 1.0, c: ['F3', 'C4', 'A4'], bt: 0.44 }, { n: 'F5', b: 1.0, bt: 0.44 }, { n: 'F5', b: 1.5, bt: 0.44 }, { n: 'F5', b: 0.5, bt: 0.44 },
+            { n: 'F5', b: 1.0, c: ['C3', 'G3', 'E4'], bt: 0.44 }, { n: 'E5', b: 1.0, bt: 0.44 }, { n: 'E5', b: 1.0, bt: 0.44 }, { n: 'E5', b: 0.5, bt: 0.44 }, { n: 'E5', b: 0.5, bt: 0.44 },
+            { n: 'G5', b: 1.0, c: ['G3', 'B3', 'F4'], bt: 0.44 }, { n: 'G5', b: 1.0, bt: 0.44 }, { n: 'F5', b: 1.0, bt: 0.44 }, { n: 'D5', b: 1.0, bt: 0.44 },
+            { n: 'C5', b: 4.5, c: ['C3', 'G3', 'E4', 'C5'], bt: 0.44 },
+            { n: null, b: 2.0, bt: 0.44 }
+        ];
+
+        class HolidayMusicBox {
+            constructor() {
+                this.ctx = null;
+                this.masterGain = null;
+                this.reverbIn = null;
+                this.isPlaying = false;
+                this.stepIdx = 0;
+                this.nextNoteTime = 0;
+                this.timerId = null;
+            }
+
+            ensureContext() {
+                if (this.ctx) return;
+                const AudioCtx = window.AudioContext || window.webkitAudioContext;
+                if (!AudioCtx) return;
+                this.ctx = new AudioCtx();
+
+                this.masterGain = this.ctx.createGain();
+                this.masterGain.gain.value = 0.0001;
+                this.masterGain.connect(this.ctx.destination);
+
+                // Warm winter-hall shimmer delay network (zero external impulse files needed)
+                this.reverbIn = this.ctx.createGain();
+                this.reverbIn.gain.value = 0.36;
+
+                const delay1 = this.ctx.createDelay(1.0);
+                delay1.delayTime.value = 0.31;
+                const delay2 = this.ctx.createDelay(1.0);
+                delay2.delayTime.value = 0.47;
+
+                const damp1 = this.ctx.createBiquadFilter();
+                damp1.type = 'lowpass';
+                damp1.frequency.value = 2400;
+
+                const fb1 = this.ctx.createGain();
+                fb1.gain.value = 0.30;
+                const fb2 = this.ctx.createGain();
+                fb2.gain.value = 0.24;
+
+                this.reverbIn.connect(delay1);
+                delay1.connect(damp1);
+                damp1.connect(this.masterGain);
+                damp1.connect(fb1);
+                fb1.connect(delay2);
+                delay2.connect(this.masterGain);
+                delay2.connect(fb2);
+                fb2.connect(delay1);
+            }
+
+            playMusicBoxTone(freq, time, duration, velocity = 0.16) {
+                if (!this.ctx || !freq) return;
+                const end = time + Math.max(1.2, duration + 1.15);
+
+                // Fundamental warm celesta sine
+                const osc1 = this.ctx.createOscillator();
+                osc1.type = 'sine';
+                osc1.frequency.setValueAtTime(freq, time);
+                const g1 = this.ctx.createGain();
+                g1.gain.setValueAtTime(0.0001, time);
+                g1.gain.linearRampToValueAtTime(velocity, time + 0.014);
+                g1.gain.exponentialRampToValueAtTime(velocity * 0.28, time + 0.38);
+                g1.gain.exponentialRampToValueAtTime(0.0001, end);
+                osc1.connect(g1);
+                g1.connect(this.masterGain);
+                g1.connect(this.reverbIn);
+                osc1.start(time);
+                osc1.stop(end + 0.05);
+
+                // Crystalline 2nd harmonic music-box ping
+                const osc2 = this.ctx.createOscillator();
+                osc2.type = 'triangle';
+                osc2.frequency.setValueAtTime(freq * 2.0, time);
+                const g2 = this.ctx.createGain();
+                g2.gain.setValueAtTime(0.0001, time);
+                g2.gain.linearRampToValueAtTime(velocity * 0.20, time + 0.008);
+                g2.gain.exponentialRampToValueAtTime(0.0001, time + 0.65);
+                osc2.connect(g2);
+                g2.connect(this.masterGain);
+                g2.connect(this.reverbIn);
+                osc2.start(time);
+                osc2.stop(time + 0.72);
+
+                // Subtle 3rd harmonic bell sparkle
+                const osc3 = this.ctx.createOscillator();
+                osc3.type = 'sine';
+                osc3.frequency.setValueAtTime(freq * 3.0, time);
+                const g3 = this.ctx.createGain();
+                g3.gain.setValueAtTime(0.0001, time);
+                g3.gain.linearRampToValueAtTime(velocity * 0.055, time + 0.006);
+                g3.gain.exponentialRampToValueAtTime(0.0001, time + 0.28);
+                osc3.connect(g3);
+                g3.connect(this.reverbIn);
+                osc3.start(time);
+                osc3.stop(time + 0.34);
+            }
+
+            playWarmChordNote(freq, time, duration) {
+                if (!this.ctx || !freq) return;
+                const end = time + Math.max(1.5, duration + 0.8);
+                const osc = this.ctx.createOscillator();
+                osc.type = 'sine';
+                osc.frequency.setValueAtTime(freq, time);
+                const g = this.ctx.createGain();
+                g.gain.setValueAtTime(0.0001, time);
+                g.gain.linearRampToValueAtTime(0.042, time + 0.05);
+                g.gain.exponentialRampToValueAtTime(0.0001, end);
+                osc.connect(g);
+                g.connect(this.masterGain);
+                g.connect(this.reverbIn);
+                osc.start(time);
+                osc.stop(end + 0.05);
+            }
+
+            playTransitionChime(mode) {
+                if (!this.ctx || !this.isPlaying) return;
+                const now = this.ctx.currentTime + 0.02;
+                const arp = mode === 'HEART'
+                    ? ['C5', 'E5', 'G5', 'B5']
+                    : mode === 'WREATH'
+                        ? ['G4', 'C5', 'E5', 'G5']
+                        : ['C5', 'G5', 'C6'];
+                arp.forEach((note, idx) => {
+                    this.playMusicBoxTone(NOTE_FREQ[note], now + idx * 0.075, 0.9, 0.075);
+                });
+            }
+
+            scheduleLoop() {
+                if (!this.isPlaying || !this.ctx) return;
+                const lookAhead = 0.22;
+                while (this.nextNoteTime < this.ctx.currentTime + lookAhead) {
+                    const step = CHRISTMAS_MEDLEY[this.stepIdx];
+                    const dur = step.b * step.bt;
+                    if (step.n && NOTE_FREQ[step.n]) {
+                        this.playMusicBoxTone(NOTE_FREQ[step.n], this.nextNoteTime, dur, 0.145);
+                    }
+                    if (step.c) {
+                        step.c.forEach((cn, idx) => {
+                            this.playWarmChordNote(NOTE_FREQ[cn], this.nextNoteTime + idx * 0.06, dur * 1.4);
+                        });
+                    }
+                    this.nextNoteTime += dur;
+                    this.stepIdx = (this.stepIdx + 1) % CHRISTMAS_MEDLEY.length;
+                }
+                this.timerId = setTimeout(() => this.scheduleLoop(), 60);
+            }
+
+            start() {
+                this.ensureContext();
+                if (!this.ctx) {
+                    showToast('当前浏览器不支持 Web Audio 音乐播放');
+                    return false;
+                }
+                if (this.ctx.state === 'suspended') {
+                    this.ctx.resume();
+                }
+                this.isPlaying = true;
+                const now = this.ctx.currentTime;
+                this.masterGain.gain.cancelScheduledValues(now);
+                this.masterGain.gain.setValueAtTime(Math.max(0.0001, this.masterGain.gain.value), now);
+                this.masterGain.gain.linearRampToValueAtTime(0.85, now + 0.45);
+                this.nextNoteTime = now + 0.08;
+                clearTimeout(this.timerId);
+                this.scheduleLoop();
+                return true;
+            }
+
+            stop() {
+                this.isPlaying = false;
+                clearTimeout(this.timerId);
+                if (this.ctx && this.masterGain) {
+                    const now = this.ctx.currentTime;
+                    this.masterGain.gain.cancelScheduledValues(now);
+                    this.masterGain.gain.setValueAtTime(Math.max(0.0001, this.masterGain.gain.value), now);
+                    this.masterGain.gain.linearRampToValueAtTime(0.0001, now + 0.28);
+                }
+            }
+        }
+
+        const musicBox = new HolidayMusicBox();
+
+        function toggleMusic() {
+            const btn = document.getElementById('btn-music');
+            if (musicBox.isPlaying) {
+                musicBox.stop();
+                if (btn) {
+                    btn.textContent = '♪ 音乐 · 关';
+                    btn.classList.remove('active');
+                }
+                showToast('已暂停圣诞八音盒配乐');
+            } else {
+                const ok = musicBox.start();
+                if (ok && btn) {
+                    btn.textContent = '♫ 音乐 · 开';
+                    btn.classList.add('active');
+                    showToast('♪ 正在播放圣诞八音盒：《平安夜》&《铃儿响叮当》');
+                }
+            }
+        }
+
+        document.addEventListener('visibilitychange', () => {
+            if (!document.hidden && musicBox.isPlaying && musicBox.ctx) {
+                musicBox.nextNoteTime = musicBox.ctx.currentTime + 0.1;
+            }
+        });
 
         // =========================================================================
         // MAIN ANIMATION LOOP
