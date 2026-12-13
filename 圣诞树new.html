@@ -2844,31 +2844,56 @@
                     return ((d1 > 0 && d2 < 0) || (d1 < 0 && d2 > 0)) && ((d3 > 0 && d4 < 0) || (d3 < 0 && d4 > 0));
                 };
 
-                // 1) Finger-Heart detection (Screenshot 1):
-                // Middle/ring/pinky curled into palm; thumb & index raised and crossed in a small V/heart
-                const indexRaised = dist(lm[8], wrist) > dist(lm[6], wrist) * 0.98 && (lm[5].y - lm[8].y) > palmScale * 0.22;
-                const thumbRaised = (lm[2].y - lm[4].y) > palmScale * 0.16 && Math.abs(lm[4].y - lm[8].y) / palmScale < 0.52;
-                const thumbIndexCross = segIntersect(lm[2], lm[4], lm[5], lm[8])
-                    || (dist(lm[4], lm[6]) / palmScale < 0.46)
-                    || (dist(lm[3], lm[6]) / palmScale < 0.42 && dist(lm[4], lm[7]) / palmScale < 0.56);
+                // 1) Finger-Heart detection (Screenshot 1 — tilt-invariant & tolerant of both crossed-V and pinched finger hearts):
+                // Middle/ring/pinky curled into palm; thumb & index raised clearly above the curled fingers and crossed/touching
+                const d4_8 = pinchRatio;
+                const d4_12 = dist(lm[4], lm[12]) / palmScale;
+                const d4_16 = dist(lm[4], lm[16]) / palmScale;
+                const d8_0 = dist(lm[8], wrist);
+                const d4_0 = dist(lm[4], wrist);
+                const minCurledTipD = Math.min(dist(lm[12], wrist), dist(lm[16], wrist));
+
+                const thumbSegs = [[1, 2], [2, 3], [3, 4]];
+                const indexSegs = [[5, 6], [6, 7], [7, 8]];
+                let anyThumbIndexCross = false;
+                for (const [a, b] of thumbSegs) {
+                    for (const [c, d] of indexSegs) {
+                        if (segIntersect(lm[a], lm[b], lm[c], lm[d])) {
+                            anyThumbIndexCross = true;
+                            break;
+                        }
+                    }
+                    if (anyThumbIndexCross) break;
+                }
+
+                const minThumbToIndexDist = Math.min(
+                    dist(lm[4], lm[8]),
+                    dist(lm[4], lm[7]),
+                    dist(lm[4], lm[6]),
+                    dist(lm[3], lm[6]),
+                    dist(lm[3], lm[7])
+                ) / palmScale;
+
+                const indexAboveCurled = (d8_0 > palmScale * 1.15) && (d8_0 > minCurledTipD * 1.14);
+                const thumbRaisedUp = (d4_0 > palmScale * 1.05) && (d4_0 > minCurledTipD * 1.02);
+                const notClusteredLikeO = (d4_12 > 0.48 || d4_16 > 0.52);
+
                 const isFingerHeart = (
                     otherFingersCurled >= 2 &&
-                    otherFingersExtended === 0 &&
-                    indexRaised &&
-                    thumbRaised &&
-                    thumbIndexCross &&
-                    pinchRatio >= 0.12 && pinchRatio <= 1.05
+                    otherFingersExtended <= 1 &&
+                    indexAboveCurled &&
+                    thumbRaisedUp &&
+                    notClusteredLikeO &&
+                    (anyThumbIndexCross || minThumbToIndexDist < 0.55) &&
+                    pinchRatio <= 1.18
                 );
 
                 // 2) Single-Hand O-Shape detection (Screenshot 2):
                 // All 4 fingers arch together toward thumb tip, leaving a clear hollow O cavity away from palm
-                const d4_8 = pinchRatio;
-                const d4_12 = dist(lm[4], lm[12]) / palmScale;
-                const d4_16 = dist(lm[4], lm[16]) / palmScale;
                 const avgTopToThumb = (d4_8 + d4_12 + d4_16) / 3;
                 const thumbOpenFromPalm = (dist(lm[4], lm[9]) / palmScale > 0.55) && (dist(lm[4], lm[17]) / palmScale > 0.68);
                 const indexArchedOut = dist(lm[8], lm[5]) / palmScale > 0.40;
-                const avgTipToWrist = (dist(lm[8], wrist) + dist(lm[12], wrist) + dist(lm[16], wrist)) / (3 * palmScale);
+                const avgTipToWrist = (d8_0 + dist(lm[12], wrist) + dist(lm[16], wrist)) / (3 * palmScale);
                 const isOShape = (
                     !isFingerHeart &&
                     extendedCount <= 1 &&
