@@ -1,0 +1,15 @@
+# Ignore user-uploaded local photos & exported memory bundles
+图片/
+*.jpg
+*.jpeg
+*.png
+*.webp
+*.gif
+*.heic
+*.heif
+grand-luxury-tree-memories-*.html
+
+# macOS / Editor artifacts
+.DS_Store
+.vscode/
+.idea/
