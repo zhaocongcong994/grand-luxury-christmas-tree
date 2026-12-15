@@ -1,5 +1,6 @@
-# Ignore user-uploaded local photos & exported memory bundles
+# Ignore user-uploaded local photos, SQLite data & exported memory bundles
 图片/
+data/
 *.jpg
 *.jpeg
 *.png

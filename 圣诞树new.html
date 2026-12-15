@@ -395,8 +395,247 @@
             #ui-layer { padding: 20px 12px 16px; }
             .dock { flex-wrap: wrap; border-radius: 20px; padding: 8px 10px; gap: 6px; }
             .pill-btn { font-size: 10px; padding: 6px 10px; letter-spacing: 1px; }
-            .legend-items { display: none; }
+            .meta-row { flex-direction: column; gap: 6px; text-align: center; }
+            .legend-items { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px 10px; font-size: 10px; }
+            .legend-items .legend-kbd { display: none; }
             #webcam-wrapper { width: 124px; height: 93px; top: 14px; right: 14px; }
+        }
+
+        /* Send Tree Modal & Gift Overlays */
+        .gift-overlay {
+            position: fixed;
+            inset: 0;
+            z-index: 60;
+            display: grid;
+            place-items: center;
+            padding: 20px;
+            background: radial-gradient(circle at 50% 45%, rgba(16, 22, 18, 0.88) 0%, rgba(4, 7, 6, 0.96) 100%);
+            backdrop-filter: blur(10px);
+            -webkit-backdrop-filter: blur(10px);
+            transition: opacity 0.65s ease;
+        }
+
+        .gift-overlay.soft {
+            background: rgba(3, 6, 5, 0.45);
+            backdrop-filter: blur(6px);
+            -webkit-backdrop-filter: blur(6px);
+        }
+
+        .pill-btn[hidden] {
+            display: none !important;
+        }
+
+        .gift-overlay[hidden] {
+            display: none !important;
+        }
+
+        .gift-open-box {
+            text-align: center;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 20px;
+            max-width: 90vw;
+        }
+
+        .gift-open-title {
+            font-family: 'Noto Serif SC', 'Cinzel', serif;
+            font-size: clamp(1.25rem, 3.2vw, 1.85rem);
+            font-weight: 600;
+            letter-spacing: 2px;
+            color: #e9c97b;
+            text-shadow: 0 2px 24px rgba(229, 190, 103, 0.28);
+        }
+
+        .gift-gold-btn {
+            appearance: none;
+            border: none;
+            background: linear-gradient(180deg, #ebd08c 0%, #d8b35e 100%);
+            color: #191408;
+            font-family: 'Noto Serif SC', 'Cinzel', serif;
+            font-size: 14px;
+            font-weight: 700;
+            letter-spacing: 1.5px;
+            padding: 11px 28px;
+            border-radius: 999px;
+            cursor: pointer;
+            box-shadow: 0 8px 28px rgba(229, 190, 103, 0.25);
+            transition: transform 0.2s ease, filter 0.2s ease;
+            text-decoration: none;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .gift-gold-btn:hover {
+            transform: translateY(-1px);
+            filter: brightness(1.06);
+        }
+
+        .gift-gold-btn:disabled {
+            opacity: 0.6;
+            cursor: wait;
+        }
+
+        .gift-ghost-btn {
+            appearance: none;
+            border: 1px solid rgba(229, 190, 103, 0.35);
+            background: rgba(14, 24, 18, 0.6);
+            color: var(--gold-bright);
+            font-family: 'Noto Serif SC', 'Cinzel', serif;
+            font-size: 13px;
+            letter-spacing: 1.2px;
+            padding: 10px 22px;
+            border-radius: 999px;
+            cursor: pointer;
+            text-decoration: none;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.2s ease;
+        }
+
+        .gift-ghost-btn:hover {
+            background: rgba(229, 190, 103, 0.14);
+            border-color: rgba(255, 241, 194, 0.7);
+        }
+
+        .send-card {
+            position: relative;
+            width: min(440px, 92vw);
+            background: rgba(18, 22, 20, 0.94);
+            border: 1px solid rgba(229, 190, 103, 0.24);
+            border-radius: 20px;
+            padding: 26px 26px 24px;
+            box-shadow: 0 24px 64px rgba(0, 0, 0, 0.68), inset 0 1px 0 rgba(255, 241, 194, 0.08);
+            color: var(--ivory);
+        }
+
+        .send-close {
+            position: absolute;
+            top: 16px;
+            right: 16px;
+            width: 32px;
+            height: 32px;
+            border-radius: 999px;
+            border: none;
+            background: transparent;
+            color: rgba(255, 241, 194, 0.65);
+            font-size: 22px;
+            line-height: 1;
+            cursor: pointer;
+            transition: color 0.2s ease, background 0.2s ease;
+        }
+
+        .send-close:hover {
+            color: var(--gold-bright);
+            background: rgba(255, 241, 194, 0.08);
+        }
+
+        .send-card h2 {
+            font-family: 'Noto Serif SC', 'Cinzel', serif;
+            font-size: 20px;
+            font-weight: 600;
+            letter-spacing: 1.5px;
+            color: #e9c97b;
+            margin-bottom: 18px;
+        }
+
+        .send-field {
+            display: flex;
+            flex-direction: column;
+            gap: 7px;
+            margin-bottom: 15px;
+        }
+
+        .send-field span {
+            font-size: 12px;
+            letter-spacing: 1.2px;
+            color: rgba(255, 241, 194, 0.72);
+        }
+
+        .send-field input,
+        .send-field textarea,
+        .send-link-input {
+            width: 100%;
+            background: rgba(8, 11, 10, 0.88);
+            border: 1px solid rgba(255, 241, 194, 0.16);
+            border-radius: 12px;
+            padding: 11px 14px;
+            color: #fff6dc;
+            font-family: 'Noto Serif SC', sans-serif;
+            font-size: 14px;
+            outline: none;
+            transition: border-color 0.2s ease, box-shadow 0.2s ease;
+            resize: vertical;
+        }
+
+        .send-field input:focus,
+        .send-field textarea:focus,
+        .send-link-input:focus {
+            border-color: #e5be67;
+            box-shadow: 0 0 0 2px rgba(229, 190, 103, 0.25);
+        }
+
+        .send-submit-btn {
+            width: 100%;
+            margin-top: 6px;
+            padding: 12px 20px;
+        }
+
+        .send-result-actions {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin-top: 14px;
+        }
+
+        .send-result-actions .gift-gold-btn,
+        .send-result-actions .gift-ghost-btn {
+            flex: 1 1 auto;
+        }
+
+        .send-hint {
+            margin-top: 14px;
+            font-size: 12px;
+            line-height: 1.6;
+            color: rgba(255, 241, 194, 0.62);
+        }
+
+        .note-card {
+            text-align: center;
+            padding: 32px 28px 26px;
+        }
+
+        .note-to {
+            font-size: 13px;
+            letter-spacing: 2px;
+            color: rgba(229, 190, 103, 0.86);
+            margin-bottom: 14px;
+        }
+
+        .note-msg {
+            font-family: 'Noto Serif SC', serif;
+            font-size: 17px;
+            line-height: 1.85;
+            color: #fff6dc;
+            white-space: pre-wrap;
+            word-break: break-word;
+            margin-bottom: 18px;
+        }
+
+        .note-from {
+            font-size: 13px;
+            letter-spacing: 1.5px;
+            color: rgba(255, 241, 194, 0.72);
+            margin-bottom: 24px;
+        }
+
+        .note-actions {
+            display: flex;
+            justify-content: center;
+            flex-wrap: wrap;
+            gap: 10px;
         }
     </style>
 
@@ -438,13 +677,14 @@
 
                 <span class="dock-divider"></span>
 
-                <label class="pill-btn accent-outline" title="上传本地照片加入照片云">
+                <label class="pill-btn accent-outline" id="btn-upload" title="上传本地照片加入照片云">
                     + 上传照片
                     <input type="file" id="file-input" multiple accept="image/*">
                 </label>
-                <button class="pill-btn" id="btn-export" title="将已上传的照片自动转为 Base64 内嵌并导出单文件 HTML">导出 Base64 版</button>
+                <button class="pill-btn" id="btn-export" title="填写祝福语并生成可分享的圣诞树链接">发送圣诞树</button>
                 <button class="pill-btn" id="btn-cam" title="切换手势摄像头与预览 (V)">手势预览</button>
-                <button class="pill-btn" id="btn-music" title="播放 / 暂停圣诞八音盒配乐 (M)">♪ 音乐 · 关</button>
+                <button class="pill-btn" id="btn-gift-note" title="查看祝福卡片" hidden>✉ 祝福卡片</button>
+                <button class="pill-btn" id="btn-music" title="播放 / 暂停圣诞背景音乐 (M)">♪ 音乐 · 关</button>
             </div>
 
             <div class="meta-row">
@@ -458,8 +698,8 @@
                     <span><strong>👌 捏合</strong> 放大照片</span>
                     <span><strong>⭕ 比O</strong> 花环</span>
                     <span><strong>🫰 比心</strong> 爱心</span>
-                    <span><strong>M</strong> 音乐</span>
-                    <span><strong>H</strong> 隐藏</span>
+                    <span class="legend-kbd"><strong>M</strong> 音乐</span>
+                    <span class="legend-kbd"><strong>H</strong> 隐藏</span>
                 </div>
             </div>
         </div>
@@ -474,6 +714,64 @@
     </div>
     <!-- Keep video element rendered (not display:none) so Chrome/WebView always decodes frames -->
     <video id="webcam" autoplay playsinline muted style="position:fixed;left:-9999px;top:-9999px;width:320px;height:240px;opacity:0.01;pointer-events:none;"></video>
+    <audio id="bgm-audio" loop playsinline preload="auto"></audio>
+
+    <!-- Send Tree Modal (Creator Mode) -->
+    <div id="send-modal" class="gift-overlay soft" hidden>
+        <div class="send-card">
+            <button type="button" class="send-close" id="send-close" aria-label="关闭">×</button>
+            <form id="send-form">
+                <h2>发送圣诞树</h2>
+                <label class="send-field">
+                    <span>送给</span>
+                    <input type="text" id="send-to" maxlength="30" autocomplete="off" placeholder="对方的名字">
+                </label>
+                <label class="send-field">
+                    <span>留言</span>
+                    <textarea id="send-msg" rows="3" maxlength="300" placeholder="圣诞快乐！"></textarea>
+                </label>
+                <label class="send-field">
+                    <span>署名</span>
+                    <input type="text" id="send-from" maxlength="30" autocomplete="off" placeholder="你的名字">
+                </label>
+                <button type="submit" class="gift-gold-btn send-submit-btn" id="send-submit">生成分享链接</button>
+                <p class="send-hint" id="send-photo-hint">将打包当前已上传的照片与祝福语，生成一条可在手机和电脑直接打开的链接。</p>
+            </form>
+            <div id="send-result" hidden>
+                <h2>你的圣诞树已准备好</h2>
+                <input type="text" id="send-link" class="send-link-input" readonly>
+                <div class="send-result-actions">
+                    <button type="button" class="gift-gold-btn" id="send-copy">复制链接</button>
+                    <a class="gift-ghost-btn" id="send-preview-link" target="_blank" rel="noopener">打开预览</a>
+                    <button type="button" class="gift-ghost-btn" id="send-again">再发一棵</button>
+                </div>
+                <p class="send-hint">对方点开链接后会先看到你的开场卡片，点击「打开看看」即可欣赏带有照片与祝福语的圣诞树。</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- Gift Opening Screen (Recipient Mode) -->
+    <div id="gift-open-overlay" class="gift-overlay" hidden>
+        <div class="gift-open-box">
+            <div class="gift-open-title" id="gift-open-title">有人给你送了一棵树</div>
+            <button type="button" class="gift-gold-btn" id="gift-open-btn">打开看看</button>
+            <a href="/" class="gift-ghost-btn" id="gift-open-home" hidden>做一棵自己的树</a>
+        </div>
+    </div>
+
+    <!-- Gift Greeting Note Card (Recipient Mode) -->
+    <div id="gift-note-overlay" class="gift-overlay soft" hidden>
+        <div class="send-card note-card">
+            <button type="button" class="send-close" id="note-close" aria-label="关闭">×</button>
+            <p class="note-to" id="note-to"></p>
+            <p class="note-msg" id="note-msg"></p>
+            <p class="note-from" id="note-from"></p>
+            <div class="note-actions">
+                <button type="button" class="gift-gold-btn" id="note-dismiss">欣赏圣诞树</button>
+                <a href="/" class="gift-ghost-btn" id="note-make-own">做一棵自己的树</a>
+            </div>
+        </div>
+    </div>
 
     <script type="module">
         import * as THREE from 'three';
@@ -610,11 +908,36 @@
         // Gesture hysteresis state
         let pendingGesture = null;
         let pendingFrames = 0;
+        let currentGiftData = null;
+
+        function getBasePath() {
+            const p = location.pathname;
+            if (p === '/christmastree' || p.startsWith('/christmastree/')) {
+                return '/christmastree';
+            }
+            return '';
+        }
+        const BASE_PATH = getBasePath();
+
+        function getShareIdFromLocation() {
+            const rel = BASE_PATH ? location.pathname.slice(BASE_PATH.length) : location.pathname;
+            const match = rel.match(/^\/s\/([A-Za-z0-9_-]{4,32})\/?$/);
+            return match ? match[1] : null;
+        }
 
         // =========================================================================
         // INITIALIZATION
         // =========================================================================
         async function init() {
+            const shareId = getShareIdFromLocation();
+            if (shareId) {
+                ['#btn-upload', '#btn-export', '#send-modal'].forEach((sel) => {
+                    document.querySelector(sel)?.remove();
+                });
+            } else {
+                document.getElementById('btn-gift-note')?.remove();
+            }
+
             initThree();
             setupLuxuryEnvironment();
             setupLights();
@@ -627,7 +950,12 @@
             createGoldenStardust();
             createNebulaMist();
             createScatterAmbiance();
-            initPhotos();
+
+            if (shareId) {
+                await initGiftMode(shareId);
+            } else {
+                initPhotos();
+            }
 
             setupPostProcessing();
             setupEvents();
@@ -643,8 +971,10 @@
 
             animate();
 
-            // Start MediaPipe asynchronously in the background
-            initMediaPipeBackground();
+            // In creator mode start MediaPipe immediately; in gift mode start after user clicks "打开看看"
+            if (!shareId) {
+                initMediaPipeBackground();
+            }
         }
 
         function initThree() {
@@ -2463,6 +2793,7 @@
         function addPhotoFromDataUrl(dataUrl, title = '珍藏瞬间', isFromPreset = false) {
             return new Promise((resolve) => {
                 const img = new Image();
+                img.crossOrigin = 'anonymous';
                 img.onload = () => {
                     // Remove default placeholder cards once real user photos arrive
                     if (!STATE.hasUploadedCustom && !isFromPreset) {
@@ -2519,25 +2850,41 @@
             });
         }
 
-        // Compress uploaded image into crisp Base64 JPEG (max 1024px) for smooth GPU + compact HTML export
-        function compressImageToBase64(file, maxEdge = 1024, quality = 0.86) {
+        // Smart adaptive JPEG compression (target <= 45KB binary / ~60KB base64) for fast mobile & tunnel upload
+        function compressImageToBase64(file, maxEdge = 640, quality = 0.72, maxBase64Len = 62000) {
             return new Promise((resolve, reject) => {
                 const reader = new FileReader();
                 reader.onload = (ev) => {
                     const img = new Image();
                     img.onload = () => {
-                        let { naturalWidth: w, naturalHeight: h } = img;
-                        if (w > maxEdge || h > maxEdge) {
-                            const scale = maxEdge / Math.max(w, h);
-                            w = Math.round(w * scale);
-                            h = Math.round(h * scale);
+                        let edge = maxEdge;
+                        let q = quality;
+                        let dataUrl = '';
+
+                        for (let attempt = 0; attempt < 5; attempt++) {
+                            let { naturalWidth: w, naturalHeight: h } = img;
+                            if (w > edge || h > edge) {
+                                const scale = edge / Math.max(w, h);
+                                w = Math.max(1, Math.round(w * scale));
+                                h = Math.max(1, Math.round(h * scale));
+                            }
+                            const canvas = document.createElement('canvas');
+                            canvas.width = w;
+                            canvas.height = h;
+                            const ctx = canvas.getContext('2d');
+                            ctx.imageSmoothingEnabled = true;
+                            ctx.imageSmoothingQuality = 'high';
+                            ctx.drawImage(img, 0, 0, w, h);
+                            dataUrl = canvas.toDataURL('image/jpeg', q);
+
+                            if (dataUrl.length <= maxBase64Len) break;
+                            if (q > 0.48) {
+                                q = Number((q - 0.12).toFixed(2));
+                            } else {
+                                edge = Math.max(360, Math.round(edge * 0.8));
+                            }
                         }
-                        const canvas = document.createElement('canvas');
-                        canvas.width = w;
-                        canvas.height = h;
-                        const ctx = canvas.getContext('2d');
-                        ctx.drawImage(img, 0, 0, w, h);
-                        resolve(canvas.toDataURL('image/jpeg', quality));
+                        resolve(dataUrl);
                     };
                     img.onerror = reject;
                     img.src = ev.target.result;
@@ -2566,7 +2913,200 @@
             }
             e.target.value = '';
             if (added > 0) {
-                showToast(`已添加 ${added} 张照片 · 可点击「导出 Base64 版」永久内嵌`);
+                showToast(`已添加 ${added} 张照片 · 可点击「发送圣诞树」生成分享链接`);
+            }
+        }
+
+        function openSendModal() {
+            const modal = document.getElementById('send-modal');
+            const form = document.getElementById('send-form');
+            const result = document.getElementById('send-result');
+            const hint = document.getElementById('send-photo-hint');
+            if (!modal || !form || !result) return;
+            form.hidden = false;
+            result.hidden = true;
+            if (hint) {
+                hint.textContent = EMBEDDED_PHOTO_DATA.length > 0
+                    ? `已准备好 ${EMBEDDED_PHOTO_DATA.length} 张照片，提交后将生成可在手机和电脑直接打开的专属链接。`
+                    : '未上传照片时将使用默认节日卡片，也可以先关闭弹窗点击「+ 上传照片」。';
+            }
+            modal.hidden = false;
+            setTimeout(() => document.getElementById('send-to')?.focus(), 50);
+        }
+
+        function closeSendModal() {
+            const modal = document.getElementById('send-modal');
+            if (modal) modal.hidden = true;
+        }
+
+        async function postJsonWithTimeout(url, bodyObj, timeoutMs = 90000) {
+            const controller = new AbortController();
+            const timer = setTimeout(() => controller.abort(), timeoutMs);
+            try {
+                const resp = await fetch(url, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(bodyObj),
+                    signal: controller.signal
+                });
+                const data = await resp.json().catch(() => ({}));
+                if (!resp.ok) {
+                    throw new Error(data.error || `请求失败 (${resp.status})`);
+                }
+                return data;
+            } catch (err) {
+                if (err?.name === 'AbortError') {
+                    throw new Error('上传超时，请重试');
+                }
+                throw err;
+            } finally {
+                clearTimeout(timer);
+            }
+        }
+
+        async function handleSendTreeSubmit(e) {
+            e.preventDefault();
+            const submitBtn = document.getElementById('send-submit');
+            const toVal = (document.getElementById('send-to')?.value || '').trim();
+            const msgVal = (document.getElementById('send-msg')?.value || '').trim();
+            const fromVal = (document.getElementById('send-from')?.value || '').trim();
+
+            if (submitBtn) {
+                submitBtn.disabled = true;
+                submitBtn.textContent = '正在创建圣诞树...';
+            }
+
+            try {
+                const data = await postJsonWithTimeout(`${BASE_PATH}/api/trees`, {
+                    to: toVal,
+                    from: fromVal,
+                    msg: msgVal,
+                    photos: []
+                }, 60000);
+                if (!data.id || !data.url) {
+                    throw new Error('服务器未返回分享链接');
+                }
+
+                const total = EMBEDDED_PHOTO_DATA.length;
+                for (let i = 0; i < total; i++) {
+                    if (submitBtn) {
+                        submitBtn.textContent = `正在上传照片 (${i + 1}/${total})...`;
+                    }
+                    const photo = EMBEDDED_PHOTO_DATA[i];
+                    let uploaded = false;
+                    let lastErr = null;
+                    for (let retry = 0; retry < 2 && !uploaded; retry++) {
+                        try {
+                            await postJsonWithTimeout(`${BASE_PATH}/api/trees/${encodeURIComponent(data.id)}/photos`, {
+                                title: photo.title || `珍藏瞬间 ${i + 1}`,
+                                src: photo.src
+                            }, 120000);
+                            uploaded = true;
+                        } catch (err) {
+                            lastErr = err;
+                        }
+                    }
+                    if (!uploaded) {
+                        throw lastErr || new Error(`第 ${i + 1} 张照片上传失败`);
+                    }
+                }
+
+                const shareUrl = `${location.origin}${BASE_PATH}${data.url}`;
+                const linkInput = document.getElementById('send-link');
+                const previewLink = document.getElementById('send-preview-link');
+                if (linkInput) linkInput.value = shareUrl;
+                if (previewLink) previewLink.href = shareUrl;
+
+                document.getElementById('send-form').hidden = true;
+                document.getElementById('send-result').hidden = false;
+            } catch (err) {
+                console.error('Send tree error:', err);
+                showToast(`生成链接失败：${err.message || '请确认网络或后端服务正常'}`);
+            } finally {
+                if (submitBtn) {
+                    submitBtn.disabled = false;
+                    submitBtn.textContent = '生成分享链接';
+                }
+            }
+        }
+
+        function showGiftNoteOverlay() {
+            if (!currentGiftData) return;
+            const noteOverlay = document.getElementById('gift-note-overlay');
+            if (!noteOverlay) return;
+            const toEl = document.getElementById('note-to');
+            const msgEl = document.getElementById('note-msg');
+            const fromEl = document.getElementById('note-from');
+            if (toEl) toEl.textContent = currentGiftData.to ? `送给 ${currentGiftData.to}` : '送给你';
+            if (msgEl) msgEl.textContent = currentGiftData.msg || '圣诞快乐，愿星光与温暖常伴你左右。';
+            if (fromEl) {
+                fromEl.textContent = currentGiftData.from ? `— ${currentGiftData.from}` : '';
+                fromEl.hidden = !currentGiftData.from;
+            }
+            noteOverlay.hidden = false;
+        }
+
+        async function initGiftMode(shareId) {
+            const openOverlay = document.getElementById('gift-open-overlay');
+            const openTitle = document.getElementById('gift-open-title');
+            const openBtn = document.getElementById('gift-open-btn');
+            const openHome = document.getElementById('gift-open-home');
+            const noteBtn = document.getElementById('btn-gift-note');
+
+            const homeHref = `${BASE_PATH}/`;
+            if (openHome) openHome.href = homeHref;
+            const noteMakeOwn = document.getElementById('note-make-own');
+            if (noteMakeOwn) noteMakeOwn.href = homeHref;
+
+            try {
+                const resp = await fetch(`${BASE_PATH}/api/trees/${encodeURIComponent(shareId)}`);
+                if (!resp.ok) {
+                    throw new Error('NOT_FOUND');
+                }
+                const gift = await resp.json();
+                currentGiftData = gift;
+
+                if (Array.isArray(gift.photos) && gift.photos.length > 0) {
+                    STATE.hasUploadedCustom = true;
+                    gift.photos.forEach((item, idx) => {
+                        if (item?.src) {
+                            const resolvedSrc = item.src.startsWith('/uploads/')
+                                ? `${BASE_PATH}${item.src}`
+                                : item.src;
+                            addPhotoFromDataUrl(resolvedSrc, item.title || `珍藏瞬间 ${idx + 1}`, true);
+                        }
+                    });
+                } else {
+                    initPhotos();
+                }
+
+                if (openTitle) {
+                    openTitle.textContent = gift.from ? `${gift.from} 给你送了一棵树` : '有人给你送了一棵树';
+                }
+                if (openOverlay) openOverlay.hidden = false;
+
+                const hasNote = Boolean(gift.to || gift.msg || gift.from);
+                if (noteBtn && hasNote) noteBtn.hidden = false;
+
+                if (openBtn) {
+                    openBtn.onclick = () => {
+                        startMusic(true);
+                        if (openOverlay) {
+                            openOverlay.hidden = true;
+                        }
+                        if (hasNote) {
+                            showGiftNoteOverlay();
+                        }
+                        initMediaPipeBackground();
+                    };
+                }
+            } catch (err) {
+                console.warn('Failed to load shared tree:', err);
+                initPhotos();
+                if (openTitle) openTitle.textContent = '未找到这棵圣诞树，链接可能已失效';
+                if (openBtn) openBtn.hidden = true;
+                if (openHome) openHome.hidden = false;
+                if (openOverlay) openOverlay.hidden = false;
             }
         }
 
@@ -2579,7 +3119,54 @@
                 showToast('请先点击「+ 上传照片」添加至少一张照片再导出');
                 return;
             }
-            const rawHtml = '<!DOCTYPE html>\n' + document.documentElement.outerHTML;
+            const clonedDoc = document.documentElement.cloneNode(true);
+
+            // Remove editor/debug buttons & gesture preview window from exported gift HTML
+            ['#btn-upload', '#btn-export', '#btn-cam', '#webcam-wrapper'].forEach((selector) => {
+                clonedDoc.querySelector(selector)?.remove();
+            });
+
+            // Clean out runtime-mutated DOM state so exported HTML boots cleanly
+            const clonedCanvasContainer = clonedDoc.querySelector('#canvas-container');
+            if (clonedCanvasContainer) clonedCanvasContainer.innerHTML = '';
+
+            const clonedToast = clonedDoc.querySelector('#toast');
+            if (clonedToast) {
+                clonedToast.className = '';
+                clonedToast.textContent = '';
+            }
+
+            const clonedLoader = clonedDoc.querySelector('#loader');
+            if (clonedLoader) {
+                clonedLoader.className = '';
+                clonedLoader.removeAttribute('style');
+            }
+
+            const clonedCaption = clonedDoc.querySelector('#focus-caption');
+            if (clonedCaption) {
+                clonedCaption.className = '';
+                clonedCaption.textContent = '';
+            }
+
+            const clonedChrome = clonedDoc.querySelector('#controls-chrome');
+            if (clonedChrome) clonedChrome.className = 'controls-chrome';
+
+            clonedDoc.querySelectorAll('.pill-btn[data-mode]').forEach((btn) => {
+                btn.classList.toggle('active', btn.dataset.mode === 'TREE');
+            });
+
+            const clonedMusicBtn = clonedDoc.querySelector('#btn-music');
+            if (clonedMusicBtn) {
+                clonedMusicBtn.classList.remove('active');
+                clonedMusicBtn.textContent = '♪ 音乐 · 关';
+            }
+
+            const clonedStatusDot = clonedDoc.querySelector('#status-dot');
+            if (clonedStatusDot) clonedStatusDot.className = 'status-dot';
+            const clonedStatusLabel = clonedDoc.querySelector('#status-label');
+            if (clonedStatusLabel) clonedStatusLabel.textContent = '正在准备手势识别 · 支持鼠标拖拽交互';
+
+            const rawHtml = '<!DOCTYPE html>\n' + clonedDoc.outerHTML;
             const serialized = JSON.stringify(EMBEDDED_PHOTO_DATA);
             const markerRegex = /\/\* PRESET_PHOTOS_START \*\/[\s\S]*?\/\* PRESET_PHOTOS_END \*\//;
             const replacement = `/* PRESET_PHOTOS_START */\n        const PRESET_PHOTOS = ${serialized};\n        /* PRESET_PHOTOS_END */`;
@@ -2590,9 +3177,7 @@
             }
 
             // Reset runtime-mutated DOM state so exported HTML boots cleanly
-            let exported = rawHtml.replace(markerRegex, replacement);
-            // Clean out any injected canvas inside #canvas-container
-            exported = exported.replace(/<div id="canvas-container">[\s\S]*?<\/div>/, '<div id="canvas-container"></div>');
+            const exported = rawHtml.replace(markerRegex, replacement);
 
             const blob = new Blob([exported], { type: 'text/html;charset=utf-8' });
             const url = URL.createObjectURL(blob);
@@ -2726,7 +3311,7 @@
         async function initMediaPipeBackground() {
             videoEl = document.getElementById('webcam');
             webcamCanvas = document.getElementById('webcam-preview');
-            webcamCtx = webcamCanvas.getContext('2d');
+            webcamCtx = webcamCanvas ? webcamCanvas.getContext('2d') : null;
 
             if (!navigator.mediaDevices?.getUserMedia) {
                 setGestureStatus('', '当前浏览器不支持摄像头 · 请用 Chrome/Safari 打开或鼠标操作');
@@ -2750,7 +3335,10 @@
                 await videoEl.play();
 
                 cameraRunning = true;
-                setGestureStatus('ready', '手势已就绪 · 点击「手势预览」可查看识别画面');
+                const hasCamPreview = !!document.getElementById('btn-cam');
+                setGestureStatus('ready', hasCamPreview
+                    ? '手势已就绪 · 点击「手势预览」可查看识别画面'
+                    : '手势已就绪 · 可对着摄像头隔空互动');
                 predictWebcam();
             } catch (err) {
                 console.warn('Webcam/MediaPipe init issue:', err);
@@ -2981,7 +3569,10 @@
                 pendingGesture = null;
                 pendingFrames = 0;
                 if (cameraRunning) {
-                    setGestureStatus('ready', '手势已就绪 · 请将手掌举到镜头前（点击「手势预览」可查看画面）');
+                    const hasCamPreview = !!document.getElementById('btn-cam');
+                    setGestureStatus('ready', hasCamPreview
+                        ? '手势已就绪 · 请将手掌举到镜头前（点击「手势预览」可查看画面）'
+                        : '手势已就绪 · 请将手掌举到镜头前隔空互动');
                 }
                 const gBadge = document.getElementById('webcam-gesture-name');
                 if (gBadge) gBadge.textContent = 'NO HAND';
@@ -3044,13 +3635,49 @@
                 btn.addEventListener('click', () => setMode(btn.dataset.mode));
             });
 
-            // Upload & Base64 Export
-            document.getElementById('file-input').addEventListener('change', handleImageUpload);
-            document.getElementById('btn-export').addEventListener('click', exportEmbeddedHtml);
+            // Upload & Send Tree
+            document.getElementById('file-input')?.addEventListener('change', handleImageUpload);
+            document.getElementById('btn-export')?.addEventListener('click', openSendModal);
+            document.getElementById('send-close')?.addEventListener('click', closeSendModal);
+            document.getElementById('send-form')?.addEventListener('submit', handleSendTreeSubmit);
+            document.getElementById('send-modal')?.addEventListener('click', (e) => {
+                if (e.target.id === 'send-modal') closeSendModal();
+            });
+            document.getElementById('send-copy')?.addEventListener('click', async () => {
+                const linkInput = document.getElementById('send-link');
+                const copyBtn = document.getElementById('send-copy');
+                if (!linkInput?.value) return;
+                try {
+                    await navigator.clipboard.writeText(linkInput.value);
+                } catch {
+                    linkInput.select();
+                    document.execCommand('copy');
+                }
+                if (copyBtn) {
+                    copyBtn.textContent = '已复制 ✓';
+                    setTimeout(() => { copyBtn.textContent = '复制链接'; }, 1800);
+                }
+            });
+            document.getElementById('send-again')?.addEventListener('click', () => {
+                document.getElementById('send-result').hidden = true;
+                document.getElementById('send-form').hidden = false;
+            });
+
+            // Gift note card controls
+            const closeNote = () => {
+                const overlay = document.getElementById('gift-note-overlay');
+                if (overlay) overlay.hidden = true;
+            };
+            document.getElementById('btn-gift-note')?.addEventListener('click', showGiftNoteOverlay);
+            document.getElementById('note-close')?.addEventListener('click', closeNote);
+            document.getElementById('note-dismiss')?.addEventListener('click', closeNote);
+            document.getElementById('gift-note-overlay')?.addEventListener('click', (e) => {
+                if (e.target.id === 'gift-note-overlay') closeNote();
+            });
 
             // Webcam preview toggle & Music box toggle
-            document.getElementById('btn-cam').addEventListener('click', toggleWebcamPreview);
-            document.getElementById('btn-music').addEventListener('click', toggleMusic);
+            document.getElementById('btn-cam')?.addEventListener('click', toggleWebcamPreview);
+            document.getElementById('btn-music')?.addEventListener('click', toggleMusic);
 
             // Pointer drag to rotate + click photo to focus
             const canvasEl = renderer.domElement;
@@ -3115,6 +3742,19 @@
 
             // Keyboard shortcuts
             window.addEventListener('keydown', (e) => {
+                if (e.target && e.target.closest && e.target.closest('input, textarea')) return;
+                const sendModal = document.getElementById('send-modal');
+                if (sendModal && !sendModal.hidden) {
+                    if (e.key === 'Escape') closeSendModal();
+                    return;
+                }
+                const noteOverlay = document.getElementById('gift-note-overlay');
+                if (noteOverlay && !noteOverlay.hidden) {
+                    if (e.key === 'Escape') noteOverlay.hidden = true;
+                    return;
+                }
+                const openOverlay = document.getElementById('gift-open-overlay');
+                if (openOverlay && !openOverlay.hidden) return;
                 const k = e.key.toLowerCase();
                 if (k === 'h') {
                     const chrome = document.getElementById('controls-chrome');
@@ -3140,8 +3780,10 @@
         }
 
         function toggleWebcamPreview() {
+            const camBox = document.getElementById('webcam-wrapper');
+            if (!camBox) return;
             STATE.showWebcam = !STATE.showWebcam;
-            document.getElementById('webcam-wrapper')?.classList.toggle('visible', STATE.showWebcam);
+            camBox.classList.toggle('visible', STATE.showWebcam);
             document.getElementById('btn-cam')?.classList.toggle('active', STATE.showWebcam);
         }
 
@@ -3350,22 +3992,40 @@
             }
 
             start() {
+                if (typeof navigator !== 'undefined' && 'audioSession' in navigator) {
+                    try { navigator.audioSession.type = 'playback'; } catch {}
+                }
                 this.ensureContext();
                 if (!this.ctx) {
                     showToast('当前浏览器不支持 Web Audio 音乐播放');
                     return false;
                 }
-                if (this.ctx.state === 'suspended') {
-                    this.ctx.resume();
-                }
+
+                // Unlock iOS Safari / WeChat WebKit AudioContext synchronously inside user gesture
+                try {
+                    const silentBuf = this.ctx.createBuffer(1, 1, 22050);
+                    const silentSrc = this.ctx.createBufferSource();
+                    silentSrc.buffer = silentBuf;
+                    silentSrc.connect(this.ctx.destination);
+                    silentSrc.start(0);
+                } catch {}
+
+                const beginPlayback = () => {
+                    if (!this.isPlaying || !this.ctx) return;
+                    const now = this.ctx.currentTime;
+                    this.masterGain.gain.cancelScheduledValues(now);
+                    this.masterGain.gain.setValueAtTime(Math.max(0.0001, this.masterGain.gain.value), now);
+                    this.masterGain.gain.linearRampToValueAtTime(0.85, now + 0.45);
+                    this.nextNoteTime = now + 0.08;
+                    clearTimeout(this.timerId);
+                    this.scheduleLoop();
+                };
+
                 this.isPlaying = true;
-                const now = this.ctx.currentTime;
-                this.masterGain.gain.cancelScheduledValues(now);
-                this.masterGain.gain.setValueAtTime(Math.max(0.0001, this.masterGain.gain.value), now);
-                this.masterGain.gain.linearRampToValueAtTime(0.85, now + 0.45);
-                this.nextNoteTime = now + 0.08;
-                clearTimeout(this.timerId);
-                this.scheduleLoop();
+                if (this.ctx.state !== 'running') {
+                    this.ctx.resume().then(beginPlayback).catch(() => {});
+                }
+                beginPlayback();
                 return true;
             }
 
@@ -3381,30 +4041,136 @@
             }
         }
 
-        const musicBox = new HolidayMusicBox();
+        class ChristmasBgmPlayer {
+            constructor() {
+                this.audio = null;
+                this.isPlaying = false;
+                this.ctx = null;
+            }
+
+            ensureAudio() {
+                if (this.audio) return this.audio;
+                const el = document.getElementById('bgm-audio');
+                if (!el) return null;
+                const targetSrc = `${BASE_PATH}/bgm.mp3?v=4`;
+                if (!el.getAttribute('src')) {
+                    el.src = targetSrc;
+                }
+                el.loop = true;
+                el.volume = 0.72;
+                this.audio = el;
+                return el;
+            }
+
+            playTransitionChime() {
+                // Disabled when using real orchestral Christmas BGM
+            }
+
+            start() {
+                if (typeof navigator !== 'undefined' && 'audioSession' in navigator) {
+                    try { navigator.audioSession.type = 'playback'; } catch {}
+                }
+                const el = this.ensureAudio();
+                if (!el) return false;
+                this.isPlaying = true;
+                const p = el.play();
+                if (p && typeof p.then === 'function') {
+                    p.catch((err) => {
+                        console.warn('BGM play deferred:', err);
+                        this.isPlaying = false;
+                        const btn = document.getElementById('btn-music');
+                        if (btn) {
+                            btn.textContent = '♪ 音乐 · 关';
+                            btn.classList.remove('active');
+                        }
+                    });
+                }
+                return true;
+            }
+
+            stop() {
+                this.isPlaying = false;
+                if (this.audio) {
+                    try { this.audio.pause(); } catch {}
+                }
+            }
+        }
+
+        const musicBox = new ChristmasBgmPlayer();
+        let userManuallyMuted = false;
+
+        function startMusic(silentToast = false) {
+            const btn = document.getElementById('btn-music');
+            if (musicBox.isPlaying && musicBox.audio && !musicBox.audio.paused) {
+                return true;
+            }
+            const ok = musicBox.start();
+            if (ok) {
+                userManuallyMuted = false;
+                if (btn) {
+                    btn.textContent = '♫ 音乐 · 开';
+                    btn.classList.add('active');
+                }
+                if (!silentToast) {
+                    showToast('♪ 正在播放：《We Wish You a Merry Christmas》圣诞铃声版');
+                }
+            }
+            return ok;
+        }
 
         function toggleMusic() {
             const btn = document.getElementById('btn-music');
-            if (musicBox.isPlaying) {
+            if (musicBox.isPlaying && musicBox.audio && !musicBox.audio.paused) {
+                userManuallyMuted = true;
                 musicBox.stop();
                 if (btn) {
                     btn.textContent = '♪ 音乐 · 关';
                     btn.classList.remove('active');
                 }
-                showToast('已暂停圣诞八音盒配乐');
+                showToast('已暂停圣诞背景音乐');
             } else {
-                const ok = musicBox.start();
-                if (ok && btn) {
-                    btn.textContent = '♫ 音乐 · 开';
-                    btn.classList.add('active');
-                    showToast('♪ 正在播放圣诞八音盒：《平安夜》&《铃儿响叮当》');
-                }
+                startMusic(false);
             }
         }
 
+        // Auto-unlock & start music on first user gesture (required by iOS Safari / mobile Chrome / WeChat)
+        function setupMobileAutoMusic() {
+            const unlockOnce = (e) => {
+                if (userManuallyMuted) {
+                    cleanup();
+                    return;
+                }
+                if (musicBox.audio && !musicBox.audio.paused) {
+                    cleanup();
+                    return;
+                }
+                // Let #btn-music handle its own click without double-toggling
+                if (e && e.target && e.target.closest && e.target.closest('#btn-music')) {
+                    cleanup();
+                    return;
+                }
+                startMusic(true);
+                if (musicBox.audio && !musicBox.audio.paused) {
+                    cleanup();
+                }
+            };
+            const cleanup = () => {
+                window.removeEventListener('touchstart', unlockOnce, true);
+                window.removeEventListener('pointerdown', unlockOnce, true);
+                window.removeEventListener('click', unlockOnce, true);
+            };
+            window.addEventListener('touchstart', unlockOnce, { capture: true, passive: true });
+            window.addEventListener('pointerdown', unlockOnce, { capture: true, passive: true });
+            window.addEventListener('click', unlockOnce, true);
+            document.addEventListener('WeixinJSBridgeReady', () => {
+                if (!userManuallyMuted && (!musicBox.audio || musicBox.audio.paused)) startMusic(true);
+            }, false);
+        }
+        setupMobileAutoMusic();
+
         document.addEventListener('visibilitychange', () => {
-            if (!document.hidden && musicBox.isPlaying && musicBox.ctx) {
-                musicBox.nextNoteTime = musicBox.ctx.currentTime + 0.1;
+            if (!document.hidden && musicBox.isPlaying && musicBox.audio && musicBox.audio.paused && !userManuallyMuted) {
+                musicBox.audio.play().catch(() => {});
             }
         });
 
